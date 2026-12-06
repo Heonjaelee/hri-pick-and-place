@@ -1,0 +1,31 @@
+# 실기에서 검증된 Piper 동작점 — src/real_pick_place_cycle_smooth.cpp 에서 추출
+# ★ 아래 값은 코드에 하드코딩되어 있다. D-2 에서 파라미터화해야 한다.
+robot:
+  frame: base_link
+  tool_frame: grasp_tcp
+
+verified_poses:
+  pregrasp:
+    xyz_m: [0.295, 0.000, 0.140]
+    orientation_xyzw: [0.7071067812, 0.7071067812, 0.0, 0.0]   # top-down
+  grasp:
+    xyz_m: [0.295, 0.000, 0.050]
+    orientation_xyzw: [0.7071067812, 0.7071067812, 0.0, 0.0]
+  lift_offset_mm: 20.0
+
+sequence:
+  - ZERO
+  - GRIPPER_OPEN
+  - PREGRASP
+  - VERTICAL_DESCEND
+  - GRASP
+  - LIFT
+  - LOWER
+  - RELEASE
+  - VERTICAL_RETREAT
+  - ZERO
+
+limits:
+  verified_points: 1          # ★ x=295,y=0 단 한 점만 검증됨
+  reach_map_computed: false   # D-3 에서 64칸 IK 검사 필요
+  safe_z_m: null              # 미확정

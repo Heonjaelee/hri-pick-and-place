@@ -1,0 +1,49 @@
+# 체스판 물리 규격 — 2026-09-17 최종 확정
+# calib.io A3 체커보드 (8x8칸).
+# ★ 2026-09-18 정정: 칸은 35mm 가 아니다. 8칸을 한 번에 자로 재니 269mm (칸 33.63mm).
+#   PDF 가 축소 인쇄된 것으로 보인다 (35 -> 33.63 = 96%).
+#   한 칸만 재면 오차 +-0.5mm 가 1.5% 라 35/34/33.6 을 못 가린다. 8칸을 재야 한다.
+#   보드->로봇 캘리브레이션에서 역산한 값은 263.8mm 로 2% 더 작다 (미해소).
+# 이전 계획(400mm, 칸 50mm)은 카메라 고정 높이 521mm 에서 화면 세로를 102% 차지해 폐기.
+#   → config/board_spec.yaml.bak_400mm
+board:
+  size_mm: 269.0          # 8칸 자 실측 (2026-09-18)
+  rows: 8
+  cols: 8
+  cell_mm: 33.63          # 269 / 8
+  print: "calib.io checkerboard, A3 paper"
+  border_mm: null         # 종이 여백이 테두리 역할 (별도 테두리 없음)
+  center_markers: false   # 칸 중앙 마커 없음 (호모그래피가 계산)
+
+# 보드 좌표계: 좌상단 원점, x=오른쪽, y=아래  (OpenCV 픽셀과 같은 방향)
+# 칸 (r, c) 중앙 = ((c + 0.5) * cell_mm, (r + 0.5) * cell_mm),  r,c in 0..7
+coordinate_frame:
+  origin: top_left
+  x_axis: right
+  y_axis: down
+
+camera:
+  height_mm: 636          # 2026-10-20 연구실에서 카메라를 옮김. 보드 한 변 406.1px, 초점 960px 로 역산
+                          # (같은 방법으로 09-18 사진은 500mm → 줄자 501mm 와 1mm 차이)
+                          # 이전: 501 (2026-09-18, 보드 515.1px), 그 전 521 은 칸을 35mm 로 잘못 알던 값
+  board_px: 406.1         # 사각형 한 변 (view_20261020_132312.png)
+  calibration: config/camera_left.yaml
+  undistort: true         # 모든 검출은 왜곡을 편 영상에서 한다
+
+# 보드 배치 — ★ 로봇 기준 위치는 아직 미확정
+placement:
+  verified: false
+  robot_frame: base_link
+  board_center_xy_mm: null    # 예: [295.0, 0.0]
+  board_yaw_deg: null
+  note: >
+    실기에서 검증된 위치는 x=295, y=0 한 점뿐이다.
+    보드 중심을 여기 두면 칸 중앙은 x 172.5~417.5, y -122.5~+122.5 범위에 온다
+    (400mm 보드일 때보다 ±200 → ±140 으로 좁아짐). 64칸 도달 가능 여부는 미검증.
+
+# 물체 권장 규격 (합성 학습 데이터의 지름 = 칸의 32~56%)
+pieces:
+  diameter_mm_range: [11.2, 19.6]
+  diameter_mm_recommended: 15
+  height_mm_max: 25       # 카메라가 낮아 키 큰 말은 보드 가장자리에서 윗면이 밀려 보인다
+  color: "matte mid-tone green (approx RGB 35,150,60)"

@@ -1,0 +1,13 @@
+participant,system,mental,physical,temporal,performance,effort,frustration,note
+P1,shared,2,2,4,10,1,1,
+P1,teleop,10,3,6,5,10,7,
+P2,shared,4,3,3,9,2,3,
+P2,teleop,5,6,2,6,6,5,
+P3,shared,3,2,3,9,2,2,
+P3,teleop,9,4,6,6,9,8,
+P4,shared,2,3,3,10,3,1,
+P4,teleop,7,4,4,5,9,7,
+,,,,,,,,
+,,,,,,,,
+average,shared,2.75,2.5,3.25,9.5,2,1.75,
+,teleop,7.75,4.25,4.5,5.5,8.5,6.75,

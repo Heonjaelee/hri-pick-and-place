@@ -1,0 +1,18 @@
+id,group,src,dst,neighbors,ok,robust,pick_route,place_route,pick_yaw,place_yaw,yaw_changed,clear_mm,worst_clear_mm,margin_deg,worst_margin_deg,top_mm,why
+S1,S,c4,e4,,True,100/100,direct,direct,165,180,,12.3,12.3,10.1,10.1,195,
+S2,S,f4,f2,,True,100/100,direct,direct,180,180,,12.3,12.3,10.9,10.5,195,
+S3,S,e3,c2,,True,100/100,direct,direct,180,165,,12.3,12.3,13.3,13.0,195,
+N1,N,d3,f3,c3,True,94/100,direct,direct,105,120,True,10.6,5.8,12.0,12.0,195,
+N2,N,d4,d2,e2,True,100/100,direct,direct,180,90,True,10.7,5.6,11.1,10.8,195,
+N3,N,c3,e2,f2,True,100/100,direct,direct,165,90,True,10.7,6.1,13.0,12.8,195,
+O1,O,f2,c2,d2,True,100/100,direct,raised,-165,90,True,5.6,5.6,6.0,5.9,226,
+O2,O,c3,f3,e3,True,100/100,direct,raised,165,-90,True,5.6,5.6,4.9,4.7,226,
+O3,O,f3,c3,d3,True,100/100,direct,raised,-165,90,True,5.6,5.6,4.9,4.7,226,
+D1,D,f4,d4,c4 g4,True,98/100,direct,direct,-105,-90,True,10.7,5.9,10.0,10.0,195,
+D2,D,e2,e4,d2 f4,True,95/100,direct,direct,-105,-90,True,10.7,5.7,10.1,10.0,195,
+D3,D,c3,e4,b3 f4,True,94/100,direct,direct,105,90,True,10.6,5.1,10.0,10.0,195,
+R1,R,c3,f2,b3 c4,False,2/100,,,,,,,5.6,,13.3,,pick: 접근할 수 있는 방향이 없다 (주변이 막혔거나 한계 밖)
+R2,R,c2,f3,b2 c3,False,0/100,,,,,,,,,,,pick: 접근할 수 있는 방향이 없다 (주변이 막혔거나 한계 밖)
+P1,P,c2,e3,,True,100/100,direct,direct,165,180,,12.3,12.3,12.2,12.2,195,
+P2,P,e2,c2,b2,True,100/100,direct,direct,180,90,True,10.7,6.1,13.3,13.3,195,
+P3,P,f3,d4,,True,100/100,direct,direct,-165,180,,12.3,12.3,10.0,10.0,195,

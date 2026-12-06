@@ -1,0 +1,31 @@
+%YAML 1.2
+---
+date: "2026-09-17T16:11:10"
+camera: oCamS-1CGN-U left
+image_width: 1280
+image_height: 720
+pattern_inner_corners: !!opencv-nd-matrix
+   sizes: [ 2 ]
+   dt: i
+   data: [ 7, 7 ]
+square_mm: 35.
+images_used: 17
+rms_px: 0.4170134953444587
+focal_source: "lens spec 3.6mm / 3.75um pixel = 960px (+-5%), fixed"
+tangential_distortion: fixed to 0
+camera_matrix: !!opencv-matrix
+   rows: 3
+   cols: 3
+   dt: d
+   data: [ 960., 0., 632.56244674246636, 0., 960., 352.23679285886573,
+       0., 0., 1. ]
+distortion_coefficients: !!opencv-matrix
+   rows: 1
+   cols: 5
+   dt: d
+   data: [ -0.39064932825325549, 0.12175075548020724, 0., 0., 0. ]
+fov_deg: !!opencv-nd-matrix
+   sizes: [ 2 ]
+   dt: d
+   data: [ 67.377937341611513, 41.109930610770185 ]
+note: from data/calib/20260917_155904

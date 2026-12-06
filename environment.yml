@@ -1,0 +1,21 @@
+name: ugrp_hri
+channels:
+  - conda-forge
+dependencies:
+  - python=3.10            # ROS 2 Humble rclpy 가 Python 3.10 용
+  - pip
+  - pip:
+      - numpy==2.2.6
+      - scipy>=1.14        # numpy 2.x 호환
+      - opencv-python==5.0.0.93
+      - PyYAML==6.0.3
+      - torch==2.13.0
+      - torchvision==0.28.0
+      - ultralytics==8.4.153
+      - websockets==16.1.1
+      - tqdm>=4.66
+      - pytest
+      - piper_sdk
+      - lark               # conda 파이썬에서 ROS 메시지용
+      - empy==3.3.4
+      - catkin_pkg

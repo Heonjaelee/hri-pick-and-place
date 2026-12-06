@@ -1,156 +1,83 @@
-# HRI Pick & Place 시스템
+# HRI Pick-and-Place: HMD-Based Multimodal Intent-Aware Robotic Arm Shared Control
 
-> 2026학년도 UGRP 연구과제 · 사용자 상호작용형 멀티모달 로봇 디스플레이 제어 시스템
+**2026 DGIST UGRP (Jang Yeong-sil Course)**  
+*국문 과제명: HMD 기반 멀티모달 의도 인식형 로봇팔 원격 시스템 개발*
 
-MetaQuest Pro의 시선(gaze)과 손 제스처로 Piper 로봇팔(그리퍼 장착)을 제어해
-pick and place를 수행하는 연구 프로젝트.
+An integrated human–robot interaction (HRI) system combining **Meta Quest Pro** head-direction & hand pointing, 3-class hand gestures, monocular overhead vision, and a collision- and joint-limit-aware motion planner on an **AgileX PiPER 6-DoF robotic arm**, benchmarked against a VR-controller manual teleoperation baseline (`N = 112` main trials across 14 layouts).
 
-- **Gaze = WHERE**: 스테레오 카메라(oCamS-1CGN-U)가 찍는 작업 환경 영상을
-  Quest Pro 화면에 띄우고, 작업자가 화면에서 바라보는 지점을 로봇 좌표계
-  3D 위치로 변환
-- **Gesture = WHAT**: Quest Pro 손 트래킹에서 분류한 6개 제스처가 로봇 동작 결정
+## System Overview
 
-소프트웨어는 로봇팔 없이도 **시뮬레이션 모드**로 전체 흐름을 검증할 수 있게
-설계되어 있습니다 (`piper_controller_node`가 `piper_sdk` 미설치 시 자동으로
-로그 출력 모드로 동작). 팀원 간 작업 방식은 [CONTRIBUTING.md](CONTRIBUTING.md) 참고.
+| Component | Hardware / Stack | Role |
+| :--- | :--- | :--- |
+| **HMD Interface** | Meta Quest Pro (Unity) | Live overhead video display (WS `:8765`), head/hand ray pointing, 3-class gesture or controller input (WS `:8766` via USB `adb reverse`) |
+| **Workstation** | Ubuntu 22.04 / ROS 2 Humble | Vision pipeline, shared-control FSM, collision/joint-limit-aware motion planner, teleop server, trial logger |
+| **Robotic Arm** | AgileX PiPER 6-DoF w/ Gripper (CAN 1 Mbps) | Physical pick-and-place execution (`grasp_tcp` offset 97.55 mm; URDF limits J1–J6) |
+| **Overhead Camera** | oCamS-1CGN-U (mounted 636 mm above board) | Monocular RGB capture of 8×8 checkerboard (269.0 × 269.0 mm) & 48 mm pieces |
 
-## 제스처 매핑 (확정 X)
+## Key Experimental Results (14 Layouts, `N = 112`, 4 Participants)
 
-| 제스처 | 로봇 동작 | gaze 사용 |
-|---|---|---|
-| Open_Palm (편 손) | 대기 | 무시 |
-| Pointing_Up (검지) | 이동 | 목표 위치 |
-| Closed_Fist (주먹) | 파지 / 들고 이동 | 파지·이동 위치 |
-| Victory (브이) | 내려놓기 | 내려놓을 위치 |
-| Pinch (엄지+검지) | 홈 복귀 | 무시 |
-| Thumb_Down (엄지 아래) | 즉시 정지 | 무시 |
+| Metric | Shared Control (`n = 48` executed / 56) | Manual Teleop (`N = 56`) |
+| :--- | :---: | :---: |
+| **Task Completion Rate** | 85.7% (48/56; R1–R2 8/8 safely refused) | 100.0% (56/56) |
+| **Contact-Free Success Rate** | **100.0% (48/48 executed)** / 85.7% overall | 78.6% (44/56) |
+| **Neighbor Piece Contact** | **0 / 48 (0.0%)** | 12 / 56 (21.4%) |
+| **Total Time (Median, IQR)** | **51.7 s** (48.2–54.7) | 64.1 s (52.2–79.3) |
+| **Human Active Manipulation Time** | **13.7 s** (−77.0%, *p* = 0.0068) | 59.6 s (50.0–77.6) |
+| **Placement Error (Median)** | **3.21 mm** (1.72–4.36) | 4.38 mm (3.08–7.30) |
+| **Joint Near-Limit Time Fraction** | **0.38** | 0.66 |
+| **Joint Limit Hits (< 0.5°)** | **0** (min margin 4.80°) | 26 hits across 10 trials (min −0.15°) |
+| **Raw NASA-TLX (0–10, lower is better)** | **2.13 ± 0.42** (−64.8%, *p* = 0.0105) | 6.04 ± 0.98 |
 
-## 디렉토리 구조
+## Repository Structure
 
+```text
+hri-pick-and-place/
+├── config/                     # Calibrated board, camera, gripper, and workspace YAMLs
+├── tools/                      # Vision, calibration, DH kinematics, planner, shared-control FSM
+├── baseline/                   # VR controller manual teleoperation server & launch scripts
+├── experiment/                 # 14-layout experiment runner, scenario definitions, joint logger, scoring
+├── perception/                 # Synthetic dataset generator, YOLO11 training/eval, unit tests
+├── scripts/                    # CAN interface & AgileX PiPER ROS 2 driver scripts
+├── quest_app_shared/           # Meta Quest Pro Unity project (Assets, Packages, ProjectSettings)
+├── results/                    # Summary CSVs (all_trials.csv, nasa_tlx.csv) & photo-diff script
+├── environment.yml             # Conda environment specification
+└── requirements-perception.txt # Python perception dependencies
 ```
-hri_robot_ws/
-├── unity/            # Quest Pro Unity 스크립트 (3개)
-├── calibration/      # 캘리브레이션 스크립트 (2개)
-├── training/         # 데이터 수집 + 모델 학습
-├── config/           # 캘리브레이션 결과 + 학습 모델 (생성됨)
-└── src/              # ROS2 패키지 6개
-    ├── hri_msgs        커스텀 메시지 (RobotIntent)
-    ├── hri_camera      camera_node: RGB + 뎁스 발행
-    ├── hri_quest       quest_bridge_node, stream_node
-    ├── hri_perception  gaze_to_3d_node, intent_node (+ 모델)
-    ├── hri_control     piper_controller_node (그리퍼 포함)
-    └── hri_bringup     전체 launch
-```
 
-## 1. PC 환경 설정 (Ubuntu 22.04 + ROS2 Humble)
+## Quick Start
+
+### 1. Environment Setup (Ubuntu 22.04 / ROS 2 Humble)
 
 ```bash
-# ROS2 의존성
-sudo apt install ros-humble-cv-bridge python3-colcon-common-extensions
-
-# Python 의존성
-pip install -r requirements.txt
-
-# Piper CAN 연결 (USB-CAN 어댑터)
-sudo ip link set can0 up type can bitrate 1000000
-
-# 빌드
-cd ~/hri_robot_ws
-colcon build --symlink-install
-source install/setup.bash
+conda env create -f environment.yml
+conda activate ugrp_hri
+pip install -r requirements-perception.txt
 ```
 
-## 2. Unity (Quest Pro) 설정
-
-1. Unity 2022 LTS + Meta XR All-in-One SDK 설치
-2. 프로젝트 설정에서 Eye Tracking, Hand Tracking 권한 활성화
-   (Quest Pro 기기에서도 시선 추적 허용 필요)
-3. [NativeWebSocket](https://github.com/endel/NativeWebSocket) 패키지 추가
-4. 씬 구성:
-   - `OVRCameraRig` + `OVREyeGaze` 컴포넌트
-   - 오른손에 `OVRHand` + `OVRSkeleton` + **GestureClassifier.cs**
-   - 작업자 정면에 World Space Canvas + RawImage (videoScreen)
-     + **VideoReceiver.cs**
-   - 빈 오브젝트에 **QuestSender.cs** (eyeGaze, videoScreen, gesture 연결)
-5. 두 스크립트의 `pcAddress`를 PC IP로 수정 후 Quest Pro에 빌드
-
-## 3. 캘리브레이션 (최초 1회)
+### 2. Hardware & USB Bridge Setup
 
 ```bash
-# (1) 스테레오 캘리브레이션 - 9x6 체커보드 필요
-python3 calibration/calibrate_stereo.py --device 0 --square 0.025
-# -> config/stereo_params.npz
+# Bring up 1 Mbps CAN interface and enable AgileX PiPER
+bash scripts/can_up.sh
+bash scripts/piper_enable.sh
+bash scripts/run_driver.sh
 
-# (2) 카메라-로봇 좌표 캘리브레이션
-#     마커 클릭 -> 로봇 끝을 마커에 대고 엔터, 4~6개 점
-python3 calibration/calibrate_cam_to_robot.py --device 0
-# -> config/cam_to_robot.npy
+# Forward WebSocket ports (8765 video, 8766 input) to Meta Quest Pro over USB
+bash tools/quest_usb_connect.sh
 ```
 
-`src/hri_perception/hri_perception/model.py` 와 `intent_node.py` 의
-`WS_MIN/WS_MAX` (작업 공간 한계)를 실제 환경에 맞게 수정하세요.
+### 3. Running Shared Control vs. Manual Teleoperation
 
-## 4. 실행
+- **Shared Control:** Launch the vision + FSM + motion planner bridge (`tools/selection_bridge.py` / `experiment/runner.py`) and open the `quest_app_shared` Unity app on Meta Quest Pro.
+- **Manual Teleoperation Baseline:** Follow `baseline/OPERATION.md` and run `baseline/server/run_teleop.sh`.
+
+### 4. Running Unit Tests
 
 ```bash
-source install/setup.bash
-ros2 launch hri_bringup hri_system.launch.py
+pytest perception/tests/
 ```
 
-그 후 Quest Pro 앱 실행 → 화면에 카메라 영상이 보이면 연결 완료.
+## Team & Affiliation
 
-**규칙 모드로 즉시 동작합니다** (제스처 0.5초 유지 + 시선 고정으로 확정).
-모델 학습 전에도 전체 파이프라인 검증 가능.
-
-### 동작 확인용 명령
-
-```bash
-ros2 topic hz /camera/left/image_raw     # 30Hz 근처면 정상
-ros2 topic echo /quest/gesture            # Quest 제스처 수신 확인
-ros2 topic echo /gaze/target_3d           # 시선 3D 좌표 확인
-ros2 topic echo /intent/command           # 최종 로봇 명령 확인
-ros2 topic echo /robot/state              # 로봇 시퀀스 상태
-```
-
-## 5. 딥러닝 모델 학습 (선택 - 반응성 개선)
-
-규칙 모드는 고정 지연(0.5초)이 있지만, GRU + Cross-Attention 모델은
-제스처가 형성되는 패턴과 시선 안착을 함께 보고 더 빠르고 부드럽게 확정합니다.
-
-```bash
-# (1) 시스템 실행 상태에서 데이터 수집
-#     제스처를 시연하면서 숫자 키(0~6)로 실시간 라벨링
-python3 training/record_data.py
-# 세션당 5~10분, 3~5 세션 권장 (제스처별 골고루)
-
-# (2) 학습
-python3 training/train.py --epochs 60
-# -> config/gesture_confirm.pt
-
-# (3) intent_node 재시작 -> 자동으로 모델 모드 전환
-```
-
-## 안전 사항
-
-- **Thumb_Down(즉시 정지)은 모델을 거치지 않고 항상 규칙으로 처리**됩니다
-- 작업 공간 한계(WS_MIN/WS_MAX) 밖의 목표는 자동 거부
-- 파지 중 ABORT 시 그리퍼는 닫힌 상태 유지 (물체 낙하 방지)
-- 첫 가동 시 로봇 주변에 사람이 없는 상태에서 MOVE_SPEED(기본 30%)로 테스트
-
-## 알려진 한계 (연구용 단순화)
-
-- 모션 완료를 시간 대기(SETTLE_TIME)로 처리 → 정밀 제어가 필요하면
-  `GetArmEndPoseMsgs()` 폴링으로 위치 도달 판정으로 교체
-- 뎁스는 SGBM 기반이라 무늬 없는 표면에서 구멍 발생 가능
-  → 작업 물체 아래에 텍스처 있는 매트를 깔면 개선
-- 그리퍼 파지력은 고정값(GRIPPER_EFFORT) → 물체별 조정 필요
-
-## 기여하기
-
-작업 전 [CONTRIBUTING.md](CONTRIBUTING.md)에서 브랜치 전략과 담당 영역을 확인하세요.
-버그·할 일은 [Issues](../../issues)에 등록합니다.
-
-## 관련 문서
-
-- [CONTRIBUTING.md](CONTRIBUTING.md) — 브랜치 전략, 커밋 규칙, 원격 협업 흐름
-- `config/.gitkeep` — 캘리브레이션·모델 파일이 저장되는 위치 안내
+- **Students:** Heonjae Lee, Wootaek Cho, Hyuntae Joo, Taehoon Hwang (DGIST)
+- **Advisor:** Prof. Minho Hwang (Department of Robotics and Mechatronics Engineering, DGIST)

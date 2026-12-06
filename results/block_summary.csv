@@ -1,0 +1,9 @@
+participant,system,block_order,n_main,auto_success_rate,ended_rate,total_s_median,total_s_mean,human_s_median,near_limit_frac_median,min_margin_deg_min,neighbor_move_mm_median,tlx_raw_0to10,gesture_errors,gesture_error_rate
+P1,shared,1,12,0.917,1.0,54.7,59.5,14.2,0.385,4.8,0.85,1.67,3,0.1034
+P1,teleop,2,12,0.917,1.0,62.6,75.3,56.4,0.749,-0.1,0.8,6.83,,
+P2,shared,1,12,1.0,1.0,52.1,52.8,14.5,0.407,4.9,0.62,2.67,1,0.0370
+P2,teleop,2,12,0.917,1.0,43.1,48.5,39.0,0.728,-0.1,0.76,4.67,,
+P3,shared,2,12,0.917,1.0,50.2,50.0,12.1,0.362,4.9,0.83,2.17,0,0.0000
+P3,teleop,1,12,0.833,1.0,66.6,86.0,64.6,0.637,1.2,0.88,6.67,,
+P4,shared,2,12,1.0,1.0,50.1,51.3,13.7,0.376,4.9,0.76,2.0,0,0.0000
+P4,teleop,1,12,0.833,1.0,69.2,69.4,68.1,0.483,1.8,0.91,6.0,,

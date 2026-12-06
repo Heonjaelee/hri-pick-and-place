@@ -1,0 +1,29 @@
+# 그리퍼 파지 실측 기록 (2026-09-15, real_pick_place_cycle_smooth)
+# ★ 물체 종류 결정 전까지는 "기록"이며 확정 설정이 아니다.
+#   docs/GAPS_AND_NEXT_STEPS_KR.md 섹션 A-3 참조.
+
+current_default:
+  gripper_target_m: 0.017
+  gripper_effort: 0.5
+  command_hz: 30
+  interpolation: cubic_hermite
+
+# 파라미터 스윕 이력이 코드 백업으로 남아 있다:
+#   real_pick_place_cycle_smooth_gripper020_backup.cpp
+#   real_pick_place_cycle_smooth_gripper024_backup.cpp
+#   real_pick_place_cycle_smooth_gripper026_backup.cpp
+#   real_pick_place_cycle_smooth_30hz_linear_backup.cpp
+
+# 실측 결과: 전부 파지 성공했으나 필요한 폭이 기물마다 다르다.
+measured_2026_09_15:
+  king:   {result: pass, needs_tighter: true,  place_accuracy: poor, note: "제자리보다 약간 위쪽"}
+  queen:  {result: pass, needs_tighter: true,  place_accuracy: poor, note: "제자리보다 약간 위쪽"}
+  bishop: {result: pass, needs_tighter: true,  place_accuracy: ok}
+  knight: {result: pass, needs_tighter: false, place_accuracy: ok}
+  rook:   {result: pass, needs_tighter: true,  place_accuracy: poor, note: "제자리보다 약간 위쪽"}
+  pawn:   {result: pass, needs_tighter: true,  place_accuracy: ok,   note: "bishop보다 더 닫아야 함"}
+
+open_issues:
+  - "0.017 m 단일값은 queen/bishop/pawn 에서 불안정. 더 닫아야 함."
+  - "king/queen/rook 은 place 위치 정확도가 낮다 (약간 위쪽으로 밀림). 원인 미규명."
+  - "단일 형태 프린팅 물체로 통일하면 이 표 전체가 단일 프로파일로 대체된다."

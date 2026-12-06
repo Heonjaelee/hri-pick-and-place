@@ -1,0 +1,32 @@
+seed: 100
+output_dir: data/synthetic_pilot
+overwrite: false
+jpeg_quality: 94
+
+splits:
+  train: 1500
+  val: 200
+  test: 300
+
+image:
+  width: 960
+  height: 540
+
+board:
+  canonical_size_px: 640
+  scale_range: [0.54, 0.86]
+  rotation_deg_range: [-15.0, 15.0]
+  perspective_strength: 0.11
+  margin_ratio: 0.035
+
+pieces:
+  count_range: [0, 12]
+  diameter_ratio_range: [0.32, 0.56]
+  center_jitter_ratio: 0.12
+
+augmentation:
+  brightness_range: [0.62, 1.38]
+  contrast_range: [0.70, 1.30]
+  noise_sigma_range: [0.0, 12.0]
+  blur_probability: 0.35
+

@@ -1,0 +1,5 @@
+participant,system,gesture_errors,base_gestures,error_rate,note
+P1,shared,3,26,0.1034,오류 3 / (26 + 3)
+P2,shared,1,26,0.0370,오류 1 / (26 + 1)
+P3,shared,0,26,0.0000,
+P4,shared,0,26,0.0000,
